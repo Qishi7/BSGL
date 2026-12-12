@@ -27,20 +27,31 @@ cat("1. PACKAGE: Installing/loading BSGL\n")
 cat("   -------------------------------\n")
 
 repos <- getOption("repos")
-if (is.null(repos) ||
-    length(repos) == 0L ||
-    identical(unname(repos[["CRAN"]]), "@CRAN@") ||
-    is.na(repos[["CRAN"]]) ||
-    !nzchar(repos[["CRAN"]])) {
+cran_repo <- unname(repos["CRAN"])
+if (length(cran_repo) != 1L || is.na(cran_repo) ||
+    !nzchar(cran_repo) || identical(cran_repo, "@CRAN@")) {
     repos["CRAN"] <- "https://cloud.r-project.org"
     options(repos = repos)
 }
 cat("   CRAN repository:", getOption("repos")[["CRAN"]], "\n")
 
+user_lib <- Sys.getenv("R_LIBS_USER", unset = "")
+if (nzchar(user_lib)) {
+    user_lib <- strsplit(user_lib, .Platform$path.sep, fixed = TRUE)[[1L]][1L]
+} else {
+    user_lib <- file.path(path.expand("~"), "R", "BSGL-library")
+}
+user_lib <- path.expand(user_lib)
+dir.create(user_lib, recursive = TRUE, showWarnings = FALSE)
+if (!dir.exists(user_lib) || file.access(user_lib, 2L) != 0L) {
+    stop("No writable R package library at: ", user_lib)
+}
+.libPaths(c(user_lib, .libPaths()))
+
 # Install 'remotes' only if it is not already available.
 if (!requireNamespace("remotes", quietly = TRUE)) {
     cat("   Installing installer package: remotes\n")
-    install.packages("remotes")
+    install.packages("remotes", lib = user_lib)
 }
 
 # By default, install BSGL only when it is not already available.
@@ -53,7 +64,17 @@ force_install <- tolower(
 # allowing namespace-load errors to abort the bootstrap before reinstalling.
 bsgl_available <- function() {
     tryCatch(
-        requireNamespace("BSGL", quietly = TRUE),
+        {
+            if (!requireNamespace("BSGL", quietly = TRUE)) return(FALSE)
+            needed <- c("fit_bsgl", "pred_bsgl", "fit_gs", "pred_gs",
+                        "fit_gam", "pred_gam", "fit_mgwr", "pred_mgwr")
+            missing <- setdiff(needed, getNamespaceExports("BSGL"))
+            if (length(missing)) {
+                cat("   Installed BSGL is missing demo functions: ",
+                    paste(missing, collapse = ", "), "\n", sep = "")
+            }
+            !length(missing)
+        },
         error = function(e) {
             cat(
                 "   Existing BSGL installation is not usable: ",
@@ -76,6 +97,7 @@ if (force_install || !bsgl_available()) {
         dependencies = NA,
         upgrade = "never",
         build_vignettes = FALSE,
+        lib = user_lib,
         force = TRUE
     )
 }
@@ -132,41 +154,21 @@ status_row <- function(method, status, message = "") {
 }
 
 run_method <- function(method, observed, fit_and_predict) {
-    cat("   Fitting ", method, "...
-", sep = "")
+    cat("   Fitting ", method, "...\n", sep = "")
     
     tryCatch(
         {
             predicted <- fit_and_predict()
             ans <- metric_row(method, observed, predicted)
-            cat("   ", method, " completed successfully.
-", sep = "")
+            cat("   ", method, " completed successfully.\n", sep = "")
             ans
         },
         error = function(e) {
             msg <- conditionMessage(e)
-            cat("   ", method, " failed: ", msg, "
-", sep = "")
+            cat("   ", method, " failed: ", msg, "\n", sep = "")
             status_row(method, "Failed", msg)
         }
     )
-}
-
-quiet_eval <- function(expr) {
-    out_file <- tempfile()
-    msg_file <- tempfile()
-    out_con <- file(out_file, open = "wt")
-    msg_con <- file(msg_file, open = "wt")
-    sink(out_con)
-    sink(msg_con, type = "message")
-    on.exit({
-        while (sink.number(type = "message") > 0) sink(type = "message")
-        while (sink.number() > 0) sink()
-        close(out_con)
-        close(msg_con)
-        unlink(c(out_file, msg_file))
-    }, add = TRUE)
-    force(expr)
 }
 
 # -------------------------------------------------------------------------
@@ -328,10 +330,14 @@ if (run_mgwr) {
         "MGWR",
         test_data$y,
         function() {
+            mgwr_var_n <- ncol(train_data$X) + 1L
             mgwr_fit <- fit_mgwr(
                 train_data$X,
                 train_data$y,
-                train_data$coords
+                train_data$coords,
+                bws0 = rep(max(length(train_data$y) - 1L, 2L), mgwr_var_n),
+                bw.seled = rep(TRUE, mgwr_var_n),
+                hatmatrix = FALSE
             )
             pred_mgwr(
                 mgwr_fit,
@@ -365,7 +371,8 @@ comparison <- rbind(
 comparison$Test_MSE <- round(comparison$Test_MSE, 6)
 comparison$Test_MAE <- round(comparison$Test_MAE, 6)
 
-print(comparison, row.names = FALSE, na.print = "")
+print(comparison[c("Method", "Status", "Test_MSE", "Test_MAE")],
+      row.names = FALSE, na.print = "")
 
 dir.create("results", recursive = TRUE, showWarnings = FALSE)
 out_file <- file.path("results", "demo_method_comparison.csv")

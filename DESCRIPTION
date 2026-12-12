@@ -26,6 +26,7 @@ Imports:
     MCMCpack,
     mgcv,
     mvtnorm,
+    parallel,
     rnaturalearth,
     rnaturalearthdata,
     sf,

@@ -10,7 +10,16 @@ The demonstration workflows are designed to make the proposed BSGL method and th
 
 ## Quick Start in R
 
-No terminal commands are required for the demonstration workflows.
+In a fresh R session, run these two commands. No repository clone is needed:
+
+```r
+source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_demo.R")
+source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_real_demo.R")
+```
+
+The scripts install BSGL and its required R packages if needed, refit the
+models, and save comparison tables under `results/` in the current working
+directory. Installation of spatial packages may take longer on a new computer.
 
 ### Simulation demo
 
@@ -37,11 +46,15 @@ By default, the simulation demo attempts all four methods on the same prepared s
 - GGP-GAM
 - MGWR
 
-The simulation demo uses the prepared \(n = 1000, m = 5\) example and writes:
+The simulation demo fits all four methods on the same prepared
+\(n = 1000, m = 5\) training set and held-out test set, and writes:
 
 ```text
 results/demo_method_comparison.csv
 ```
+
+The demo comparison is separate from the retained 10-replicate manuscript-reference
+simulation results below.
 
 To skip MGWR in the simulation demo:
 
@@ -74,7 +87,10 @@ source(
 )
 ```
 
-The real-data demo fits BSGL, GSVC, and GGP-GAM by default on the prepared MODIS EVI subset.
+The real-data demo fits BSGL, GSVC, and GGP-GAM by default on a fixed
+200-observation sample of the prepared MODIS EVI subset. Set
+`REAL_DEMO_SAMPLE_SIZE=1000` before sourcing the script for a larger local fit.
+The manuscript-reference results are retained separately under `results/real_data/`.
 
 MGWR is **not run by default** for the real-data demo because `GWmodel::gwr.multiscale()` can be substantially more computationally intensive for this example. The MGWR row is still retained in the comparison table with status `Not run`.
 
