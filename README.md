@@ -20,9 +20,9 @@ The scripts install BSGL and required R packages if needed, refit the models, an
 | Example | Methods run by default | Output |
 | --- | --- | --- |
 | Simulation, `n = 1000`, `m = 5` | BSGL, GSVC, GGP-GAM, MGWR | `results/demo_method_comparison.csv` |
-| MODIS EVI, 200-observation local sample | BSGL, GSVC, GGP-GAM | `results/real_demo_method_comparison.csv` |
+| MODIS EVI, 200-observation local sample | BSGL, GSVC, GGP-GAM, MGWR | `results/real_demo_method_comparison.csv` |
 
-Each CSV reports `Method`, `Status`, `Test_MSE`, `Test_MAE`, and `Message`. The real-data CSV includes an MGWR row marked `Not run`; run `Sys.setenv(REAL_DEMO_RUN_MGWR = "true")` before the real-data command above to attempt MGWR. It is skipped by default because the local fit can be slow. Set `REAL_DEMO_SAMPLE_SIZE=1000` to use a larger real-data sample.
+Each CSV reports `Method`, `Status`, `Test_MSE`, `Test_MAE`, and `Message`. The real-data demo runs all four methods by default. MGWR can take substantially longer with larger samples; set `REAL_DEMO_SAMPLE_SIZE=1000` to use a larger real-data sample, or `REAL_DEMO_RUN_MGWR=false` to skip its local fit.
 
 From a cloned repository, the same workflows can be run with `Rscript run_demo.R` and `Rscript run_real_demo.R`. To install and load the package directly from the repository root, use `R CMD INSTALL .` and then `library(BSGL)` in R.
 

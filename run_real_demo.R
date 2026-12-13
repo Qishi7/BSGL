@@ -317,18 +317,17 @@ niter <- as.integer(Sys.getenv("REAL_DEMO_NITER", "600"))
 nburn <- as.integer(Sys.getenv("REAL_DEMO_NBURN", "100"))
 a_lam <- as.numeric(Sys.getenv("REAL_DEMO_A_LAM", "20"))
 b_lam <- as.numeric(Sys.getenv("REAL_DEMO_B_LAM", "1"))
-run_mgwr <- tolower(Sys.getenv("REAL_DEMO_RUN_MGWR", unset = "false")) %in%
+run_mgwr <- tolower(Sys.getenv("REAL_DEMO_RUN_MGWR", unset = "true")) %in%
     c("1", "true", "yes")
 mgwr_max_train <- as.integer(Sys.getenv("REAL_DEMO_MGWR_MAX_TRAIN", "1000"))
-mgwr_skip_message <- paste(
-    "MGWR is not run by default for the real-data demo because",
-    "GWmodel::gwr.multiscale can be substantially slower on real-data subsets.",
-    "Set REAL_DEMO_RUN_MGWR=true to attempt the MGWR fit."
-)
+mgwr_skip_message <- "MGWR was disabled with REAL_DEMO_RUN_MGWR=false."
 
 cat("   L =", L, "| niter =", niter, "| nburn =", nburn,
     "| a_lam =", a_lam, "| b_lam =", b_lam, "\n")
 cat("   Run MGWR =", run_mgwr, "\n\n")
+if (run_mgwr) {
+    cat("   Note: MGWR can take substantially longer when REAL_DEMO_SAMPLE_SIZE is increased.\n\n")
+}
 
 set.seed(20260531)
 

@@ -181,16 +181,13 @@ colnames(train_X)
 
 ## Model Fits
 
-The runnable real-data example fits BSGL, GSVC, and GGP-GAM on the same
-training set. BSGL and GSVC also provide posterior coefficient-surface
-credible intervals for SCP summaries. MGWR can be attempted as an optional
-local comparison fit; the package installation and default real-data demo do
-not run MGWR because `GWmodel::gwr.multiscale()` can be slow on real-data
-subsets. Set `REAL_DEMO_RUN_MGWR=true` when running `run_real_demo.R` to
-attempt the optional local MGWR fit. The optional MGWR run uses warm-start
-bandwidth initialization and skips automatically when the training set exceeds
-`REAL_DEMO_MGWR_MAX_TRAIN` (default: 1000). MGWR is included in the retained
-manuscript-reference real-data tables.
+The standalone `run_real_demo.R` uses 200 observations by default and fits
+BSGL, GSVC, GGP-GAM, and MGWR on the same training/test split. The larger
+example below uses 1000 observations. BSGL and GSVC also provide posterior
+coefficient-surface credible intervals for SCP summaries. MGWR uses warm-start
+bandwidth initialization; increasing the sample size can make its local fit
+substantially slower. Set `REAL_DEMO_RUN_MGWR=false` to skip it, or increase
+`REAL_DEMO_MGWR_MAX_TRAIN` (default: 1000) to allow a larger training set.
 
 ```{r, eval=FALSE}
 ## ============================================================================
@@ -225,11 +222,11 @@ gs_fit <- fit_gs(
 gam_fit <- fit_gam(train_X, train_y, train_coords)
 ```
 
-MGWR can be run locally when desired:
+The same comparison can include MGWR:
 
 ```{r, eval=FALSE}
 ## ============================================================================
-## optional MGWR local comparison
+## MGWR local comparison
 ## ============================================================================
 mgwr_var_n <- ncol(train_X) + 1L
 mgwr_fit <- fit_mgwr(
@@ -251,18 +248,21 @@ mgwr_fit <- fit_mgwr(
 bsgl_pred <- pred_bsgl(bsgl_fit, test_X, test_coords)
 gs_pred <- pred_gs(gs_fit, test_X, test_coords)
 gam_pred <- pred_gam(gam_fit, test_X, test_coords)
+mgwr_pred <- pred_mgwr(mgwr_fit, test_X, test_coords)
 
 prediction <- data.frame(
-    Method = c("BSGL", "GSVC", "GGP-GAM"),
+    Method = c("BSGL", "GSVC", "GGP-GAM", "MGWR"),
     MSPE = c(
         mean((test_y - bsgl_pred$mean)^2),
         mean((test_y - gs_pred$mean)^2),
-        mean((test_y - gam_pred)^2)
+        mean((test_y - gam_pred)^2),
+        mean((test_y - mgwr_pred)^2)
     ),
     MAE = c(
         mean(abs(test_y - bsgl_pred$mean)),
         mean(abs(test_y - gs_pred$mean)),
-        mean(abs(test_y - gam_pred))
+        mean(abs(test_y - gam_pred)),
+        mean(abs(test_y - mgwr_pred))
     )
 )
 
