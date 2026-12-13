@@ -1,0 +1,28 @@
+name: Fresh R demo verification
+
+on:
+  push:
+    branches:
+      - test/fresh-r-demo
+
+jobs:
+  demos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Check fresh R library
+        run: Rscript -e 'cat("R:", R.version.string, "\n"); cat("BSGL installed:", requireNamespace("BSGL", quietly = TRUE), "\n")'
+      - name: Run simulation demo from GitHub
+        run: Rscript -e 'source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_demo.R")'
+      - name: Check simulation comparison
+        run: |
+          Rscript -e 'x <- read.csv("results/demo_method_comparison.csv"); stopifnot(identical(x$Method, c("BSGL", "GSVC", "GGP-GAM", "MGWR")), all(x$Status == "Success"), all(is.finite(x$Test_MSE)))'
+      - name: Run MODIS demo from GitHub
+        run: Rscript -e 'source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_real_demo.R")'
+      - name: Check MODIS comparison
+        run: |
+          Rscript -e 'x <- read.csv("results/real_demo_method_comparison.csv"); stopifnot(identical(x$Method, c("BSGL", "GSVC", "GGP-GAM", "MGWR")), all(x$Status[1:3] == "Success"), x$Status[4] == "Not run", all(is.finite(x$Test_MSE[1:3])))'
