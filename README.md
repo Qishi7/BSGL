@@ -6,25 +6,78 @@
 
 R code and prepared examples for *Mapping Drivers of Greenness: Spatial Variable Selection for MODIS Vegetation Indices*.
 
-## Run the demos
+## Simulation: two ways to run
 
-In a new R session, run either or both commands (no repository clone needed):
+Both options refit BSGL, GSVC, GGP-GAM, and MGWR on the same prepared
+simulation: 1,000 training sites, 200 held-out sites, and five predictors.
+No prior fit or repository clone is needed.
+
+**Option A: one command.** In a fresh R session, run:
 
 ```r
 source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_demo.R")
+```
+
+This installs the tested package revision and required dependencies if needed.
+The result is `results/demo_method_comparison.csv` in your current working
+directory. Completion means four `Success` rows with finite `Test_MSE` and
+`Test_MAE`. A failed or omitted method is reported in `Status` and `Message`,
+and the script stops with an error. Set `DEMO_SAVE_PREDICTIONS=true` before
+running to also write all 200 held-out predictions per method to
+`results/demo_predictions.csv`.
+
+**Option B: guided tutorial.** This is independent of Option A. Download
+[BSGL_setup.R](scripts/tutorials/BSGL_setup.R) and
+[BSGL_reviewer.Rmd](scripts/tutorials/BSGL_reviewer.Rmd), then start a fresh R
+session. Run the setup file once, open the R Markdown tutorial, and run its
+chunks in order or Knit it. The setup installs BSGL and the rendering tools;
+Knit itself never installs packages. The tutorial shows the four fit and
+prediction calls, two optional figures, and the four-method comparison. For
+an R session without Pandoc, use the equivalent
+[plain R script](scripts/tutorials/BSGL_reviewer.R) after setup. A
+[rendered HTML example](scripts/tutorials/BSGL_reviewer.html) is available
+for reading offline; running the tutorial recomputes the results.
+
+To set up Option B without cloning, run this in a new R session:
+
+```r
+source("https://raw.githubusercontent.com/Qishi7/BSGL/main/scripts/tutorials/BSGL_setup.R")
+download.file("https://raw.githubusercontent.com/Qishi7/BSGL/main/scripts/tutorials/BSGL_reviewer.Rmd",
+              "BSGL_reviewer.Rmd", mode = "wb")
+rmarkdown::render("BSGL_reviewer.Rmd")
+```
+
+To run chunks interactively, open the downloaded `.Rmd` instead of calling
+`rmarkdown::render()`. RStudio supplies Pandoc; plain R users can run the
+companion `.R` script without it.
+
+From a cloned repository, Option A is `Rscript run_demo.R`. Option B is:
+
+```sh
+Rscript scripts/tutorials/BSGL_setup.R
+Rscript scripts/tutorials/BSGL_reviewer.R
+```
+
+## MODIS EVI example
+
+In a fresh R session, run:
+
+```r
 source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_real_demo.R")
 ```
 
-The scripts install BSGL and required R packages if needed, refit the models, and write test-set prediction comparisons in the current working directory:
+This separate local example refits the four methods on a 200-observation
+MODIS subset and writes `results/real_demo_method_comparison.csv`. It is not
+the 10,000-site manuscript analysis. MGWR can take substantially longer with
+larger samples; set `REAL_DEMO_RUN_MGWR=false` to omit its local fit.
 
 | Example | Methods run by default | Output |
 | --- | --- | --- |
 | Simulation, `n = 1000`, `m = 5` | BSGL, GSVC, GGP-GAM, MGWR | `results/demo_method_comparison.csv` |
 | MODIS EVI, 200-observation local sample | BSGL, GSVC, GGP-GAM, MGWR | `results/real_demo_method_comparison.csv` |
 
-Each CSV reports `Method`, `Status`, `Test_MSE`, `Test_MAE`, and `Message`. The real-data demo runs all four methods by default. MGWR can take substantially longer with larger samples; set `REAL_DEMO_SAMPLE_SIZE=1000` to use a larger real-data sample, or `REAL_DEMO_RUN_MGWR=false` to skip its local fit.
-
-From a cloned repository, the same workflows can be run with `Rscript run_demo.R` and `Rscript run_real_demo.R`. To install and load the package directly from the repository root, use `R CMD INSTALL .` and then `library(BSGL)` in R.
+Each CSV reports `Method`, `Status`, `Test_MSE`, `Test_MAE`, and `Message`.
+To install from a clone, use `R CMD INSTALL .` and then `library(BSGL)` in R.
 
 ## Results and documentation
 

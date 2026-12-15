@@ -20,6 +20,23 @@ cat("===============================================\n")
 cat("BSGL Package Example\n")
 cat("===============================================\n\n")
 
+expected_sha <- "dc1ffe299f03fb95eaa17f3a37609d1db602d318"
+methods <- c("BSGL", "GSVC", "GGP-GAM", "MGWR")
+out_dir <- "results"
+out_file <- file.path(out_dir, "demo_method_comparison.csv")
+pred_file <- file.path(out_dir, "demo_predictions.csv")
+if (!dir.exists(out_dir) && !dir.create(out_dir, recursive = TRUE)) {
+    stop("Cannot create output directory: ", normalizePath(getwd()))
+}
+if (file.access(out_dir, 2L) != 0L) {
+    stop("Output directory is not writable: ", normalizePath(out_dir))
+}
+for (path in c(out_file, pred_file)) {
+    if (file.exists(path) && !file.remove(path)) {
+        stop("Cannot replace previous demo output: ", path)
+    }
+}
+
 # -------------------------------------------------------------------------
 # 1. Install/load BSGL and required dependencies
 # -------------------------------------------------------------------------
@@ -34,6 +51,7 @@ if (length(cran_repo) != 1L || is.na(cran_repo) ||
     options(repos = repos)
 }
 cat("   CRAN repository:", getOption("repos")[["CRAN"]], "\n")
+options(timeout = max(getOption("timeout"), 600))
 
 user_lib <- Sys.getenv("R_LIBS_USER", unset = "")
 if (nzchar(user_lib)) {
@@ -65,15 +83,25 @@ force_install <- tolower(
 bsgl_available <- function() {
     tryCatch(
         {
+            installed_sha <- tryCatch(
+                suppressWarnings(utils::packageDescription("BSGL")$RemoteSha),
+                error = function(e) NULL
+            )
+            if (!identical(installed_sha, expected_sha)) return(FALSE)
             if (!requireNamespace("BSGL", quietly = TRUE)) return(FALSE)
             needed <- c("fit_bsgl", "pred_bsgl", "fit_gs", "pred_gs",
-                        "fit_gam", "pred_gam", "fit_mgwr", "pred_mgwr")
+                        "fit_gam", "pred_gam", "fit_mgwr", "pred_mgwr",
+                        "betas_bsgl", "calc_true_beta", "make_basis")
             missing <- setdiff(needed, getNamespaceExports("BSGL"))
             if (length(missing)) {
                 cat("   Installed BSGL is missing demo functions: ",
                     paste(missing, collapse = ", "), "\n", sep = "")
             }
-            !length(missing)
+            sha <- utils::packageDescription("BSGL")$RemoteSha
+            if (!identical(sha, expected_sha)) {
+                cat("   Installed BSGL revision differs from the tutorial revision.\n")
+            }
+            !length(missing) && identical(sha, expected_sha)
         },
         error = function(e) {
             cat(
@@ -86,6 +114,10 @@ bsgl_available <- function() {
     )
 }
 
+if ("BSGL" %in% loadedNamespaces() && !bsgl_available()) {
+    stop("A different BSGL revision is loaded. Restart R and rerun this script.")
+}
+
 if (force_install || !bsgl_available()) {
     cat("   Installing BSGL directly from GitHub...\n")
     cat("   Repository: Qishi7/BSGL\n")
@@ -94,6 +126,7 @@ if (force_install || !bsgl_available()) {
     # explicitly requested reinstallation, so force a real GitHub install.
     remotes::install_github(
         "Qishi7/BSGL",
+        ref = expected_sha,
         dependencies = NA,
         upgrade = "never",
         build_vignettes = FALSE,
@@ -115,6 +148,9 @@ bsgl_version <- tryCatch(
     error = function(e) "unknown"
 )
 cat("   Loaded package: BSGL", bsgl_version, "\n")
+cat("   Package revision:", utils::packageDescription("BSGL")$RemoteSha, "\n")
+
+predictions <- new.env(parent = emptyenv())
 
 metric_row <- function(method, observed, predicted) {
     if (!is.numeric(predicted)) {
@@ -160,6 +196,7 @@ run_method <- function(method, observed, fit_and_predict) {
         {
             predicted <- fit_and_predict()
             ans <- metric_row(method, observed, predicted)
+            assign(method, as.numeric(predicted), envir = predictions)
             cat("   ", method, " completed successfully.\n", sep = "")
             ans
         },
@@ -227,14 +264,28 @@ if (!file.exists(train_file) || !file.exists(test_file)) {
     stop("Prepared simulation train/test data could not be located.")
 }
 
-load(train_file)
-load(test_file)
+data_box <- new.env(parent = emptyenv())
+load(train_file, envir = data_box)
+load(test_file, envir = data_box)
+train_data <- data_box$train_data
+test_data <- data_box$test_data
 
-if (!exists("train_data") || !exists("test_data")) {
+if (is.null(train_data) || is.null(test_data)) {
     stop(
         "Demo files were found, but expected objects 'train_data' and ",
         "'test_data' were not created."
     )
+}
+
+valid_split <- function(x, n) {
+    is.list(x) && is.numeric(x$y) && length(x$y) == n &&
+        is.matrix(x$X) && is.numeric(x$X) && identical(dim(x$X), c(n, 5L)) &&
+        is.matrix(x$coords) && is.numeric(x$coords) &&
+        identical(dim(x$coords), c(n, 2L)) &&
+        all(is.finite(c(x$y, x$X, x$coords)))
+}
+if (!valid_split(train_data, 1000L) || !valid_split(test_data, 200L)) {
+    stop("The prepared demo data have unexpected dimensions or non-finite values.")
 }
 
 cat("   Training data: n =", length(train_data$y),
@@ -252,8 +303,16 @@ niter <- as.integer(Sys.getenv("DEMO_NITER", "1000"))
 nburn <- as.integer(Sys.getenv("DEMO_NBURN", "100"))
 a_lam <- as.numeric(Sys.getenv("DEMO_A_LAM", "15"))
 b_lam <- as.numeric(Sys.getenv("DEMO_B_LAM", "1"))
-run_mgwr <- tolower(Sys.getenv("DEMO_RUN_MGWR", unset = "true")) %in%
-    c("1", "true", "yes")
+mgwr_option <- tolower(Sys.getenv("DEMO_RUN_MGWR", unset = "true"))
+if (!mgwr_option %in% c("1", "true", "yes", "0", "false", "no")) {
+    stop("DEMO_RUN_MGWR must be true or false.")
+}
+run_mgwr <- mgwr_option %in% c("1", "true", "yes")
+if (any(!is.finite(c(L, niter, nburn, a_lam, b_lam))) ||
+    L < 4L || niter < 2L || nburn < 0L || nburn >= niter ||
+    a_lam <= 0 || b_lam <= 0) {
+    stop("Invalid demo settings: require L >= 4, niter > nburn >= 0, a_lam > 0, b_lam > 0.")
+}
 
 cat("   L =", L,
     "| niter =", niter,
@@ -374,14 +433,27 @@ comparison$Test_MAE <- round(comparison$Test_MAE, 6)
 print(comparison[c("Method", "Status", "Test_MSE", "Test_MAE")],
       row.names = FALSE, na.print = "")
 
-dir.create("results", recursive = TRUE, showWarnings = FALSE)
-out_file <- file.path("results", "demo_method_comparison.csv")
+tmp_file <- tempfile("demo_method_comparison_", tmpdir = out_dir, fileext = ".csv")
 write.csv(
     comparison,
-    out_file,
+    tmp_file,
     row.names = FALSE,
     na = ""
 )
+if (!file.rename(tmp_file, out_file)) stop("Could not finalize ", out_file)
+
+if (tolower(Sys.getenv("DEMO_SAVE_PREDICTIONS", "false")) %in% c("1", "true", "yes") &&
+    all(comparison$Status == "Success")) {
+    site_predictions <- data.frame(Site = seq_along(test_data$y),
+                                   Observed = as.numeric(test_data$y))
+    for (method in methods) {
+        site_predictions[[method]] <- get(method, envir = predictions)
+    }
+    tmp_pred <- tempfile("demo_predictions_", tmpdir = out_dir, fileext = ".csv")
+    write.csv(site_predictions, tmp_pred, row.names = FALSE)
+    if (!file.rename(tmp_pred, pred_file)) stop("Could not finalize ", pred_file)
+    cat("   Saved site predictions to:", pred_file, "\n")
+}
 
 cat("\n   Saved comparison table to:", out_file, "\n")
 
@@ -389,9 +461,11 @@ failed_methods <- comparison$Method[comparison$Status == "Failed"]
 not_run_methods <- comparison$Method[comparison$Status == "Not run"]
 
 cat("\n===============================================\n")
-if (length(failed_methods) > 0L) {
-    cat("DEMO COMPLETED WITH METHOD FAILURES\n")
-    cat("Failed:", paste(failed_methods, collapse = ", "), "\n")
+if (length(failed_methods) > 0L || length(not_run_methods) > 0L) {
+    cat("DEMO COMPARISON INCOMPLETE\n")
+    if (length(failed_methods) > 0L) {
+        cat("Failed:", paste(failed_methods, collapse = ", "), "\n")
+    }
 } else {
     cat("DEMO COMPLETED SUCCESSFULLY\n")
 }
@@ -400,3 +474,7 @@ if (length(not_run_methods) > 0L) {
 }
 cat("See the comparison table for method status and messages.\n")
 cat("===============================================\n")
+if (length(failed_methods) > 0L || length(not_run_methods) > 0L) {
+    stop("Incomplete four-method comparison; inspect status and Message in ", out_file,
+         call. = FALSE)
+}

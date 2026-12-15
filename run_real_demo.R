@@ -29,6 +29,7 @@ if (length(cran_repo) != 1L || is.na(cran_repo) ||
     options(repos = repos)
 }
 cat("   CRAN repository:", getOption("repos")[["CRAN"]], "\n")
+options(timeout = max(getOption("timeout"), 600))
 
 user_lib <- Sys.getenv("R_LIBS_USER", unset = "")
 if (nzchar(user_lib)) {
