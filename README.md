@@ -81,7 +81,11 @@ To install from a clone, use `R CMD INSTALL .` and then `library(BSGL)` in R.
 
 ## Results and documentation
 
-The demos refit models locally; the manuscript-reference results are retained under `results/`. The simulation 10-replicate tables are:
+The demos refit models locally. Their example CSVs are
+`results/demo_method_comparison.csv` and
+`results/real_demo_method_comparison.csv`; manuscript-reference analyses are
+retained separately under `results/simulation/` and `results/real_data/`.
+The simulation 10-replicate tables are:
 
 - `results/simulation/rep10_metrics_by_replicate.csv`
 - `results/simulation/rep10_scp_by_replicate.csv`

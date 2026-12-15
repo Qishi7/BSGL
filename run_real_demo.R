@@ -18,6 +18,8 @@ cat("===============================================\n")
 cat("BSGL MODIS EVI Example\n")
 cat("===============================================\n\n")
 
+expected_sha <- "1dcf6713eb5a4fdd3b9ecd5290663393962b9a7d"
+
 cat("1. PACKAGE: Installing/loading BSGL\n")
 cat("   -------------------------------\n")
 
@@ -60,6 +62,11 @@ force_install <- tolower(
 bsgl_available <- function() {
     tryCatch(
         {
+            installed_sha <- tryCatch(
+                suppressWarnings(utils::packageDescription("BSGL")$RemoteSha),
+                error = function(e) NULL
+            )
+            if (!identical(installed_sha, expected_sha)) return(FALSE)
             if (!requireNamespace("BSGL", quietly = TRUE)) return(FALSE)
             needed <- c("fit_bsgl", "pred_bsgl", "fit_gs", "pred_gs",
                         "fit_gam", "pred_gam", "fit_mgwr", "pred_mgwr")
@@ -81,6 +88,10 @@ bsgl_available <- function() {
     )
 }
 
+if ("BSGL" %in% loadedNamespaces() && !bsgl_available()) {
+    stop("A different BSGL revision is loaded. Restart R and rerun this script.")
+}
+
 if (force_install || !bsgl_available()) {
     cat("   Installing BSGL directly from GitHub...\n")
     cat("   Repository: Qishi7/BSGL\n")
@@ -89,6 +100,7 @@ if (force_install || !bsgl_available()) {
     # explicitly requested reinstallation, so force a real GitHub install.
     remotes::install_github(
         "Qishi7/BSGL",
+        ref = expected_sha,
         dependencies = NA,
         upgrade = "never",
         build_vignettes = FALSE,
@@ -110,6 +122,7 @@ bsgl_version <- tryCatch(
     error = function(e) "unknown"
 )
 cat("   Loaded package: BSGL", bsgl_version, "\n")
+cat("   Package revision:", utils::packageDescription("BSGL")$RemoteSha, "\n")
 
 metric_row <- function(method, observed, predicted) {
     if (!is.numeric(predicted)) {

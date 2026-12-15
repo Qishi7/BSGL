@@ -65,7 +65,7 @@ bs_demo <- local({
   }
   d
 })
-if (!identical(bs_demo$pkg$RemoteSha, "dc1ffe299f03fb95eaa17f3a37609d1db602d318")) {
+if (!identical(bs_demo$pkg$RemoteSha, "1dcf6713eb5a4fdd3b9ecd5290663393962b9a7d")) {
   stop("BSGL revision differs or is unknown. Restart R, run BSGL_setup.R, then repeat Step 1.")
 }
 cat("Ready | BSGL", bs_demo$pkg$Version, "| 11 functions |",
