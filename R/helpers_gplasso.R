@@ -145,13 +145,13 @@ fit_bsgl <- function(y, X, coords, L = 36,
       res <- rj - Xb_new
     }
 
-    # ---- update tau2_j: EXACTLY your original parameterization
+    # ---- update tau2_j from the reciprocal GIG full conditional
     for (j in 1:m) {
       b2 <- sum(B[, j]^2)
-      chi_j <- max(lam2 / 2, 1e-6)
-      psi_j <- max(b2 / (2 * s2), 1e-6)
+      chi_j <- lam2
+      psi_j <- b2 / s2
       gam_j <- rgig(1, lambda = -0.5, chi = chi_j, psi = psi_j)
-      tau2[j] <- 1 / max(gam_j, 0.01)
+      tau2[j] <- 1 / gam_j
     }
 
     # ---- update sigma2: same as original
