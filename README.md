@@ -39,6 +39,17 @@ Real-data results, including the four-method comparison, are under `results/real
 
 Core functions include `fit_bsgl()`, `pred_bsgl()`, `fit_gs()`, `pred_gs()`, `fit_gam()`, `pred_gam()`, `fit_mgwr()`, and `pred_mgwr()`. R >= 4.1.0 is required; package dependencies are listed in `DESCRIPTION`.
 
+## Resources
+
+For a fresh installation and both default demos, allow roughly 2 GB of free
+disk space and at least 2 GB of RAM. The prepared real-data file is about
+40 MB; installation of R packages is the larger download. Runtime varies by
+platform and whether prebuilt package binaries are available. More memory may
+be needed when `GWmodel` must be compiled from source.
+
+The `vignettes/` folder includes ready-to-view PDFs. To run a vignette's code,
+clone the repository and open its `.Rmd` file.
+
 ## Citation
 
 Q. Zhan, C.-H. Yu, Y. Chen, Z. Dong, and R. Guhaniyogi, *Mapping Drivers of Greenness: Spatial Variable Selection for MODIS Vegetation Indices*.

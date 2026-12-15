@@ -292,6 +292,30 @@ The prediction and SCP objects above are local demo results. Small numerical
 differences across local runs may occur due to runtime settings, stochastic
 fitting components, or seed/split differences.
 
+## A Simple EVI Map
+
+The plotting packages below are optional for the model demos. Install them
+only when reproducing figures from the source repository. After loading the
+prepared data above, this example plots a small spatial sample of observed EVI.
+
+```{r, eval=FALSE}
+install.packages(c("fields", "ggspatial", "dplyr"))
+library(ggplot2)
+
+set.seed(20260531)
+plot_data <- real_data[sample(nrow(real_data), 2000), ]
+ggplot(plot_data, aes(scaled_x, scaled_y, color = EVI)) +
+    geom_point(size = 0.8) +
+    coord_equal() +
+    scale_color_viridis_c() +
+    labs(x = "Scaled x", y = "Scaled y", color = "EVI") +
+    theme_minimal()
+```
+
+```{r, echo=FALSE, out.width='85%'}
+knitr::include_graphics("figures/modis_evi_example.png")
+```
+
 ## Standalone Reviewer Workflow
 
 For the complete reviewer-facing workflow, including independent method-status
