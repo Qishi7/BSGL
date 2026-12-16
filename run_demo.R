@@ -20,7 +20,7 @@ cat("===============================================\n")
 cat("BSGL Package Example\n")
 cat("===============================================\n\n")
 
-expected_sha <- "1dcf6713eb5a4fdd3b9ecd5290663393962b9a7d"
+expected_sha <- "dc1ffe299f03fb95eaa17f3a37609d1db602d318"
 methods <- c("BSGL", "GSVC", "GGP-GAM", "MGWR")
 out_dir <- "results"
 out_file <- file.path(out_dir, "demo_method_comparison.csv")

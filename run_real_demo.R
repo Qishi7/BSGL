@@ -18,7 +18,7 @@ cat("===============================================\n")
 cat("BSGL MODIS EVI Example\n")
 cat("===============================================\n\n")
 
-expected_sha <- "1dcf6713eb5a4fdd3b9ecd5290663393962b9a7d"
+expected_sha <- "dc1ffe299f03fb95eaa17f3a37609d1db602d318"
 
 cat("1. PACKAGE: Installing/loading BSGL\n")
 cat("   -------------------------------\n")
