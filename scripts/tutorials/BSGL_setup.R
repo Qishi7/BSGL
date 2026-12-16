@@ -34,7 +34,7 @@ local({
         stop("Installation failed for ", pkg, ". Check its first installation error.")
     }
   }
-  revision <- "1dcf6713eb5a4fdd3b9ecd5290663393962b9a7d"
+  revision <- "dc1ffe299f03fb95eaa17f3a37609d1db602d318"
   remotes::install_github("Qishi7/BSGL", ref = revision, lib = lib,
       dependencies = NA, upgrade = "never", build_vignettes = FALSE, force = TRUE)
   if (!requireNamespace("BSGL", quietly = TRUE) ||
