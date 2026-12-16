@@ -26,30 +26,25 @@ and the script stops with an error. Set `DEMO_SAVE_PREDICTIONS=true` before
 running to also write all 200 held-out predictions per method to
 `results/demo_predictions.csv`.
 
-**Option B: guided tutorial.** This is independent of Option A. Download
-[BSGL_setup.R](scripts/tutorials/BSGL_setup.R) and
-[BSGL_reviewer.Rmd](scripts/tutorials/BSGL_reviewer.Rmd), then start a fresh R
-session. Run the setup file once, open the R Markdown tutorial, and run its
-chunks in order or Knit it. The setup installs BSGL and the rendering tools;
-Knit itself never installs packages. The tutorial shows the four fit and
-prediction calls, two optional figures, and the four-method comparison. For
-an R session without Pandoc, use the equivalent
-[plain R script](scripts/tutorials/BSGL_reviewer.R) after setup. A
-[rendered HTML example](scripts/tutorials/BSGL_reviewer.html) is available
-for reading offline; running the tutorial recomputes the results.
+**Option B: package vignette.** The [step-by-step tutorial](vignettes/simulation_demo.Rmd)
+starts with `fit_bsgl()` and `pred_bsgl()`, explains local coefficients, then
+fits GSVC, GGP-GAM, and MGWR on the same held-out sites. It runs independently
+of Option A. A [plain R companion](scripts/tutorials/BSGL_reviewer.R) and
+[rendered HTML](scripts/tutorials/BSGL_reviewer.html) are also available.
 
 To set up Option B without cloning, run this in a new R session:
 
 ```r
 source("https://raw.githubusercontent.com/Qishi7/BSGL/main/scripts/tutorials/BSGL_setup.R")
-download.file("https://raw.githubusercontent.com/Qishi7/BSGL/main/scripts/tutorials/BSGL_reviewer.Rmd",
-              "BSGL_reviewer.Rmd", mode = "wb")
-rmarkdown::render("BSGL_reviewer.Rmd")
+download.file("https://raw.githubusercontent.com/Qishi7/BSGL/main/vignettes/simulation_demo.Rmd",
+              "simulation_demo.Rmd", mode = "wb")
+rmarkdown::render("simulation_demo.Rmd")
 ```
 
-To run chunks interactively, open the downloaded `.Rmd` instead of calling
-`rmarkdown::render()`. RStudio supplies Pandoc; plain R users can run the
-companion `.R` script without it.
+Open the downloaded `.Rmd` in RStudio to run chunks interactively. A package
+built with vignettes also provides `vignette("simulation_demo", package = "BSGL")`.
+The setup script skips vignette building to keep installation quick; use the
+downloaded Rmd or HTML with that installation.
 
 From a cloned repository, Option A is `Rscript run_demo.R`. Option B is:
 
@@ -104,8 +99,8 @@ disk space and at least 2 GB of RAM. The prepared real-data file is about
 platform and whether prebuilt package binaries are available. More memory may
 be needed when `GWmodel` must be compiled from source.
 
-The `vignettes/` folder includes ready-to-view PDFs. To run a vignette's code,
-clone the repository and open its `.Rmd` file.
+The `vignettes/` folder contains the simulation tutorial and an optional
+MODIS application.
 
 ## Citation
 

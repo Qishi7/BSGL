@@ -1,26 +1,24 @@
 ---
 title: "MODIS EVI Data Analysis"
-output: rmarkdown::pdf_document
+output:
+  rmarkdown::html_vignette:
+    mathjax: null
+    toc: true
 vignette: >
   %\VignetteIndexEntry{MODIS EVI Data Analysis}
   %\VignetteEngine{knitr::rmarkdown}
-  \usepackage[utf8]{inputenc}
+  %\VignetteEncoding{UTF-8}
 ---
 
-This vignette demonstrates the real-data workflow for the cleaned MODIS EVI
-reviewer subset distributed in the BSGL GitHub repository. The example follows the paper
-preprocessing: continuous predictors are scaled using the training set, the
-land-cover variable is represented by main-effect dummy variables, and EVI is
-modeled on the log scale.
+**Optional application.** Start with the [simulation tutorial](simulation_demo.html)
+for an introduction to `fit_bsgl()` and `pred_bsgl()`. This larger MODIS
+example samples 1,000 sites. Run the setup in the README, then execute these
+chunks manually in order. Package builds display the code without downloading
+the prepared data or fitting models. The map below is a saved illustration.
 
-The full raw MODIS data are not included. The prepared reviewer subset is
-stored in the GitHub source repository as `data/data_cleaned_small_expanded.RData`.
-It is intentionally excluded from the built package because of its size; the code
-below follows `run_real_demo.R` by using installed `extdata` when available and
-otherwise downloading only this prepared file.
-The demo refits models locally rather than reading manuscript tables directly.
-The retained CSV files under `results/` provide the manuscript-reference values
-reported in the paper.
+Continuous predictors are scaled using the training set, land cover is dummy
+coded, and the response is `log(1 + EVI)`. The prepared subset is downloaded
+if it is not installed with the package; the full raw MODIS archive is separate.
 
 ## Required Packages
 
@@ -30,8 +28,6 @@ reported in the paper.
 ## ============================================================================
 library(BSGL)
 library(ggplot2)
-library(cowplot)
-library(viridis)
 ```
 
 ## MODIS Data
@@ -57,7 +53,7 @@ if (!nzchar(data_file) || !file.exists(data_file)) {
         utils::download.file(
             paste0(
                 "https://raw.githubusercontent.com/Qishi7/BSGL/",
-                "main/data/data_cleaned_small_expanded.RData"
+                "1dcf6713eb5a4fdd3b9ecd5290663393962b9a7d/data/data_cleaned_small_expanded.RData"
             ),
             data_file,
             mode = "wb"
@@ -78,10 +74,8 @@ names(real_data)
 
 ## Preprocessing
 
-The helper code below constructs the 10-variable design matrix used in the
-real-data analysis. The first nine variables are continuous main effects. The
-land-cover variable `LC_Type4` is kept as the tenth main effect through dummy
-coding relative to the first observed training level.
+The first nine variables are continuous. The tenth, `LC_Type4`, produces
+multiple dummy columns relative to the training reference level.
 
 ```{r, eval=FALSE}
 ## ============================================================================
@@ -181,13 +175,18 @@ colnames(train_X)
 
 ## Model Fits
 
-The standalone `run_real_demo.R` uses 200 observations by default and fits
-BSGL, GSVC, GGP-GAM, and MGWR on the same training/test split. The larger
-example below uses 1000 observations. BSGL and GSVC also provide posterior
-coefficient-surface credible intervals for SCP summaries. MGWR uses warm-start
-bandwidth initialization; increasing the sample size can make its local fit
-substantially slower. Set `REAL_DEMO_RUN_MGWR=false` to skip it, or increase
-`REAL_DEMO_MGWR_MAX_TRAIN` (default: 1000) to allow a larger training set.
+This application and the standalone `run_real_demo.R` use different settings:
+
+| Setting | This application | Standalone demo |
+|:---|:---|:---|
+| Sampled sites | 1,000 | 200 |
+| BSGL chains | 2 | 1 |
+| Basis size | 25 | 25 |
+| Iterations / burn-in per chain | 800 / 200 | 600 / 100 |
+| `a_lam` / `b_lam` | 30 / 0.1 | 20 / 1 |
+
+The MGWR fit below is needed for this four-method table and can take longer.
+The `REAL_DEMO_*` environment variables apply only to the standalone script.
 
 ```{r, eval=FALSE}
 ## ============================================================================
@@ -222,7 +221,7 @@ gs_fit <- fit_gs(
 gam_fit <- fit_gam(train_X, train_y, train_coords)
 ```
 
-The same comparison can include MGWR:
+Fit MGWR on the same training rows:
 
 ```{r, eval=FALSE}
 ## ============================================================================
@@ -294,14 +293,10 @@ fitting components, or seed/split differences.
 
 ## A Simple EVI Map
 
-The plotting packages below are optional for the model demos. Install them
-only when reproducing figures from the source repository. After loading the
-prepared data above, this example plots a small spatial sample of observed EVI.
+The following code draws 2,000 sites from the prepared file on the original
+EVI scale. It is separate from the saved illustration shown below.
 
 ```{r, eval=FALSE}
-install.packages(c("fields", "ggspatial", "dplyr"))
-library(ggplot2)
-
 set.seed(20260531)
 plot_data <- real_data[sample(nrow(real_data), 2000), ]
 ggplot(plot_data, aes(scaled_x, scaled_y, color = EVI)) +
@@ -318,8 +313,7 @@ knitr::include_graphics("figures/modis_evi_example.png")
 
 ## Standalone Reviewer Workflow
 
-For the complete reviewer-facing workflow, including independent method-status
-reporting and the common prediction table, run:
+For the separate 200-site demo, run:
 
 ```{r, eval=FALSE}
 source(
