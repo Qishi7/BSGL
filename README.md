@@ -15,7 +15,7 @@ No prior fit or repository clone is needed.
 **Option A: one command.** In a fresh R session, run:
 
 ```r
-source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_demo.R")
+source("https://raw.githubusercontent.com/Qishi7/BSGL/codex/corrected-sampler-vignette/run_demo.R")
 ```
 
 This installs the tested package revision and required dependencies if needed.
@@ -35,8 +35,8 @@ of Option A. A [plain R companion](scripts/tutorials/BSGL_reviewer.R) and
 To set up Option B without cloning, run this in a new R session:
 
 ```r
-source("https://raw.githubusercontent.com/Qishi7/BSGL/main/scripts/tutorials/BSGL_setup.R")
-download.file("https://raw.githubusercontent.com/Qishi7/BSGL/main/vignettes/simulation_demo.Rmd",
+source("https://raw.githubusercontent.com/Qishi7/BSGL/codex/corrected-sampler-vignette/scripts/tutorials/BSGL_setup.R")
+download.file("https://raw.githubusercontent.com/Qishi7/BSGL/codex/corrected-sampler-vignette/vignettes/simulation_demo.Rmd",
               "simulation_demo.Rmd", mode = "wb")
 rmarkdown::render("simulation_demo.Rmd")
 ```
@@ -58,7 +58,7 @@ Rscript scripts/tutorials/BSGL_reviewer.R
 In a fresh R session, run:
 
 ```r
-source("https://raw.githubusercontent.com/Qishi7/BSGL/main/run_real_demo.R")
+source("https://raw.githubusercontent.com/Qishi7/BSGL/codex/corrected-sampler-vignette/run_real_demo.R")
 ```
 
 This separate local example refits the four methods on a 200-observation

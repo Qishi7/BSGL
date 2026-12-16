@@ -30,7 +30,7 @@ would you predict at each new site, and how uncertain is that prediction?
 | What should I expect at a new site? | `pred_bsgl()` | `pred$mean`, `pred$lower` and `pred$upper` |
 | How does a predictor's coefficient vary across sites? | `betas_bsgl()` | One row per location and one column per predictor |
 
-Start a fresh R session. If needed, run the [one-time setup](https://github.com/Qishi7/BSGL/blob/main/scripts/tutorials/BSGL_setup.R)
+Start a fresh R session. If needed, run the [one-time setup](https://github.com/Qishi7/BSGL/blob/codex/corrected-sampler-vignette/scripts/tutorials/BSGL_setup.R)
 from the repository README first. Run each chunk in order, or choose **Knit**
 to run the full example. Once installed, the example uses only the package
 and its bundled simulation data. You can start in any folder and skip Option A.

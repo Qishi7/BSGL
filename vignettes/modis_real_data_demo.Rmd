@@ -53,7 +53,7 @@ if (!nzchar(data_file) || !file.exists(data_file)) {
         utils::download.file(
             paste0(
                 "https://raw.githubusercontent.com/Qishi7/BSGL/",
-                "dc1ffe299f03fb95eaa17f3a37609d1db602d318/data/data_cleaned_small_expanded.RData"
+                "1dcf6713eb5a4fdd3b9ecd5290663393962b9a7d/data/data_cleaned_small_expanded.RData"
             ),
             data_file,
             mode = "wb"
@@ -317,6 +317,6 @@ For the separate 200-site demo, run:
 
 ```{r, eval=FALSE}
 source(
-  "https://raw.githubusercontent.com/Qishi7/BSGL/main/run_real_demo.R"
+  "https://raw.githubusercontent.com/Qishi7/BSGL/codex/corrected-sampler-vignette/run_real_demo.R"
 )
 ```

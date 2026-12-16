@@ -1,5 +1,5 @@
 "Method","Status","Test_MSE","Test_MAE","Message"
-"BSGL","Success",0.120972,0.284452,""
-"GSVC","Success",0.123608,0.287859,""
+"BSGL","Success",0.11666,0.279557,""
+"GSVC","Success",0.122739,0.285891,""
 "GGP-GAM","Success",0.114941,0.277929,""
 "MGWR","Success",0.445861,0.539048,""
