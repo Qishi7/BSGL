@@ -94,6 +94,8 @@ be needed when `GWmodel` must be compiled from source.
 The `vignettes/` folder contains the simulation tutorial and an optional
 MODIS application.
 
+**Windows:** If package loading fails with “An Application Control policy has blocked this file,” try turning off Smart App Control in Windows Security, then restart R and rerun the command.
+
 ## Citation
 
 Q. Zhan, C.-H. Yu, Y. Chen, Z. Dong, and R. Guhaniyogi, *Mapping Drivers of Greenness: Spatial Variable Selection for MODIS Vegetation Indices*.
