@@ -26,31 +26,23 @@ and the script stops with an error. Set `DEMO_SAVE_PREDICTIONS=true` before
 running to also write all 200 held-out predictions per method to
 `results/demo_predictions.csv`.
 
-**Option B: package vignette.** The [step-by-step tutorial](vignettes/simulation_demo.Rmd)
-starts with `fit_bsgl()` and `pred_bsgl()`, explains local coefficients, then
-fits GSVC, GGP-GAM, and MGWR on the same held-out sites. It runs independently
-of Option A. A [plain R companion](scripts/tutorials/BSGL_reviewer.R) and
-[rendered HTML](scripts/tutorials/BSGL_reviewer.html) are also available.
-
-To set up Option B without cloning, run this in a new R session:
+**Option B: guided vignette.** In a fresh R session, run:
 
 ```r
 source("https://raw.githubusercontent.com/Qishi7/BSGL/main/scripts/tutorials/BSGL_setup.R")
-download.file("https://raw.githubusercontent.com/Qishi7/BSGL/main/vignettes/simulation_demo.Rmd",
-              "simulation_demo.Rmd", mode = "wb")
-rmarkdown::render("simulation_demo.Rmd")
 ```
 
-Open the downloaded `.Rmd` in RStudio to run chunks interactively. A package
-built with vignettes also provides `vignette("simulation_demo", package = "BSGL")`.
-The setup script skips vignette building to keep installation quick; use the
-downloaded Rmd or HTML with that installation.
+This installs BSGL if needed, runs the [step-by-step package vignette](vignettes/simulation_demo.Rmd),
+and saves the tutorial HTML and four-method comparison CSV in `BSGL_Option_B/`.
+In an interactive R session, the HTML opens automatically. The downloaded
+`.Rmd` can also be opened in RStudio to run one chunk at a time. If Pandoc is
+unavailable, the launcher runs the equivalent R tutorial and opens its
+pre-rendered HTML. Option B is independent of Option A.
 
 From a cloned repository, Option A is `Rscript run_demo.R`. Option B is:
 
 ```sh
 Rscript scripts/tutorials/BSGL_setup.R
-Rscript scripts/tutorials/BSGL_reviewer.R
 ```
 
 ## MODIS EVI example

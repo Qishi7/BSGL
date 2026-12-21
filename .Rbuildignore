@@ -17,6 +17,7 @@
 ^run_demo\.R$
 ^run_real_demo\.R$
 ^scripts$
+^BSGL_Option_B$
 ^apply_.*\.R$
 ^BSGL_.*_patch\.zip$
 ^DESCRIPTION\.bak_.*$

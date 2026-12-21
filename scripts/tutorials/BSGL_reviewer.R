@@ -5,7 +5,7 @@
 # Step 1. Restart here when changing data. Clear previous tutorial results.
 fit <- pred <- gs_mean <- gam_mean <- mgwr_mean <- scores <- NULL
 if (!requireNamespace("BSGL", quietly = TRUE)) {
-  stop("Restart R, run BSGL_setup.R from the README, then run Step 1.")
+  stop("Run the Option B command in the README, then run Step 1.")
 }
 library(BSGL)
 

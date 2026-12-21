@@ -30,10 +30,11 @@ would you predict at each new site, and how uncertain is that prediction?
 | What should I expect at a new site? | `pred_bsgl()` | `pred$mean`, `pred$lower` and `pred$upper` |
 | How does a predictor's coefficient vary across sites? | `betas_bsgl()` | One row per location and one column per predictor |
 
-Start a fresh R session. If needed, run the [one-time setup](https://github.com/Qishi7/BSGL/blob/main/scripts/tutorials/BSGL_setup.R)
-from the repository README first. Run each chunk in order, or choose **Knit**
-to run the full example. Once installed, the example uses only the package
-and its bundled simulation data. You can start in any folder and skip Option A.
+The one-line Option B command in the [README](https://github.com/Qishi7/BSGL#simulation-two-ways-to-run)
+installs the package, runs this tutorial, and opens the result. To work
+interactively, open the downloaded `.Rmd` in RStudio and run each chunk in
+order. The example uses only the package and its bundled simulation data;
+Option A is not required.
 
 **Steps 1–3** get you to your first prediction. **Steps 4–5** explain the
 prediction and map the coefficients. **Steps 6–7** compare four methods
@@ -51,7 +52,7 @@ in all three objects. The test responses are reserved for evaluation.
 # Step 1. Restart here when changing data. Clear previous tutorial results.
 fit <- pred <- gs_mean <- gam_mean <- mgwr_mean <- scores <- NULL
 if (!requireNamespace("BSGL", quietly = TRUE)) {
-  stop("Restart R, run BSGL_setup.R from the README, then run Step 1.")
+  stop("Run the Option B command in the README, then run Step 1.")
 }
 library(BSGL)
 
