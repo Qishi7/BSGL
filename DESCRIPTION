@@ -3,7 +3,7 @@ Type: Package
 Title: Bayesian Spatial Group Lasso for Spatially Varying Coefficient Models
 Version: 0.1.0
 Authors@R: c(
-    person("Qishi", "Zhan", role = c("aut", "cre"), email = "qishi.zhan@example.com")
+    person("Qishi", "Zhan", role = c("aut", "cre"), email = "qishi.zhan@marquette.edu")
     )
 Description: Reviewer-facing R implementation for Bayesian spatial group lasso
     spatially varying coefficient models, together with comparison methods,
