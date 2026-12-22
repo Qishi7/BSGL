@@ -20,7 +20,7 @@ cat("===============================================\n")
 cat("BSGL Package Example\n")
 cat("===============================================\n\n")
 
-expected_sha <- "dc1ffe299f03fb95eaa17f3a37609d1db602d318"
+expected_sha <- "2fac50395920b6682e992c29acc7940dd6f12b35"
 methods <- c("BSGL", "GSVC", "GGP-GAM", "MGWR")
 out_dir <- "results"
 out_file <- file.path(out_dir, "demo_method_comparison.csv")
@@ -70,6 +70,8 @@ if (!dir.exists(user_lib) || file.access(user_lib, 2L) != 0L) {
 if (!requireNamespace("remotes", quietly = TRUE)) {
     cat("   Installing installer package: remotes\n")
     install.packages("remotes", lib = user_lib)
+    if (!requireNamespace("remotes", quietly = TRUE))
+        stop("Cannot install remotes. Check the first installation error above.")
 }
 
 # By default, install BSGL only when it is not already available.
@@ -118,6 +120,9 @@ if ("BSGL" %in% loadedNamespaces() && !bsgl_available()) {
     stop("A different BSGL revision is loaded. Restart R and rerun this script.")
 }
 
+if (force_install && "BSGL" %in% loadedNamespaces()) {
+    stop("Restart R before forcing a BSGL reinstall.")
+}
 if (force_install || !bsgl_available()) {
     cat("   Installing BSGL directly from GitHub...\n")
     cat("   Repository: Qishi7/BSGL\n")
@@ -238,7 +243,7 @@ if (nzchar(pkg_demo_dir)) {
     
     base_url <- paste0(
         "https://raw.githubusercontent.com/Qishi7/BSGL/",
-        "main/inst/extdata/simulation_demo/n1000_p5/"
+        expected_sha, "/inst/extdata/simulation_demo/n1000_p5/"
     )
     
     if (!file.exists(train_file)) {
